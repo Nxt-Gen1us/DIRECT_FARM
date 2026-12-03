@@ -7,6 +7,7 @@ import { NoticeBell } from "../chat/NoticeBell";
 import { useChat } from "../../app/providers/ChatProvider";
 import { useApp } from "../../app/providers/AppProviders";
 import { headerLinks, navForRole } from "../../config/navigation";
+import { cn } from "../../lib/cn";
 
 export function Header() {
   const { t } = useTranslation();
@@ -35,7 +36,7 @@ export function Header() {
   const mobileNav = navForRole(role).filter((item) => item.id !== "system");
   const isCustomer = !signedIn || role === "customer";
   const iconBtn =
-    "relative grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-lg bg-green-50 text-green-800 transition hover:bg-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700/30";
+    "relative grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-lg bg-green-50 text-green-800 font-medium transition-all duration-200 hover:bg-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700/30";
 
   return (
     <header
@@ -51,14 +52,14 @@ export function Header() {
             <Sprout size={18} className="sm:hidden" />
             <Sprout size={20} className="hidden sm:block" />
           </span>
-          <span className="leading-tight">
-              <span className="block whitespace-nowrap font-display text-base sm:text-lg text-green-900 md:text-xl">
+          <div className="leading-tight">
+            <div className="block whitespace-nowrap font-display text-base font-semibold sm:text-lg text-green-900 md:text-xl">
               {t("brand")}
-            </span>
-              <span className="hidden whitespace-nowrap text-[10px] tracking-[0.08em] text-gray-500 sm:block">
+            </div>
+            <div className="hidden whitespace-nowrap text-[10px] font-medium tracking-[0.08em] text-gray-500 sm:block">
               {t("brandLine")}
-            </span>
-          </span>
+            </div>
+          </div>
         </Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-2 xl:flex">
@@ -67,7 +68,7 @@ export function Header() {
               <a
                 key={item.id}
                 href={item.path}
-                className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-gray-700 transition hover:bg-green-50 hover:text-green-800"
+                className="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-800"
               >
                 {t(item.labelKey)}
               </a>
@@ -76,9 +77,12 @@ export function Header() {
                 key={item.id}
                 to={item.path}
                 className={({ isActive }) =>
-                  `whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition ${
-                    isActive ? "bg-green-700 text-white" : "text-gray-700 hover:bg-green-50 hover:text-green-800"
-                  }`
+                  cn(
+                    "whitespace-nowrap rounded-full px-3 py-1.5 text-xs sm:text-sm font-medium transition",
+                    isActive
+                      ? "bg-green-700 text-white shadow-sm"
+                      : "text-gray-700 hover:bg-green-50 hover:text-green-800"
+                  )
                 }
               >
                 {t(item.labelKey)}
@@ -140,16 +144,16 @@ export function Header() {
             {signedIn ? (
               <Link
                 to="/account"
-                className="hidden items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg bg-green-50 pl-1 sm:pl-1.5 pr-3 sm:pr-4 py-2 sm:py-2.5 text-green-800 transition-all duration-300 hover:bg-green-100 sm:inline-flex"
+                className="hidden items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg bg-green-50 pl-1 sm:pl-1.5 pr-3 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-green-800 transition-all duration-200 hover:bg-green-100 sm:inline-flex"
                 aria-label={t("nav.account")}
               >
                 <img src={user?.avatar} alt="" className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded-full object-cover border-2 border-primary/10" />
-                <span className="hidden max-w-28 truncate text-xs sm:text-sm font-medium lg:block">{user?.name}</span>
+                <span className="hidden max-w-28 truncate lg:block">{user?.name}</span>
               </Link>
             ) : (
               <Link
                 to="/login"
-                className="flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg bg-green-700 px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-green-800"
+                className="flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg bg-green-700 px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-green-800"
               >
                 <UserRound size={16} className="shrink-0 sm:hidden" />
                 <UserRound size={18} className="shrink-0 hidden sm:block" />
@@ -177,7 +181,14 @@ export function Header() {
                 key={item.id}
                 to={item.path}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-green-50 hover:text-green-800"
+                className={({ isActive }) =>
+                  cn(
+                    "rounded-lg px-3 py-2 text-xs sm:text-sm font-medium transition",
+                    isActive
+                      ? "bg-green-100 text-green-800"
+                      : "text-gray-700 hover:bg-green-50 hover:text-green-800"
+                  )
+                }
               >
                 {t(item.labelKey)}
               </NavLink>
@@ -190,7 +201,7 @@ export function Header() {
                   setOpen(false);
                   navigate("/");
                 }}
-                className="rounded-lg px-3 py-2 text-left text-sm text-green-800"
+                className="rounded-lg px-3 py-2 text-left text-xs sm:text-sm font-medium text-green-800 hover:bg-green-50"
               >
                 {t("nav.logout")}
               </button>
@@ -198,7 +209,7 @@ export function Header() {
               <NavLink
                 to="/login"
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm text-green-800"
+                className="rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-green-800 hover:bg-green-50"
               >
                 {t("nav.login")}
               </NavLink>
