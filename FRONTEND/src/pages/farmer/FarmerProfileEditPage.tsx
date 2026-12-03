@@ -266,7 +266,7 @@ export function FarmerProfileEditPage() {
     <div className="container-app max-w-4xl py-8">
       <div className="mb-6">
         <PageTitle>
-          {isNewProfile ? t('profile.createFarmer') : t('profile.editFarmer')} || 'Edit Farm Profile'
+          {isNewProfile ? (t('profile.createFarmer') || 'Create Farm Profile') : (t('profile.editFarmer') || 'Edit Farm Profile')}
         </PageTitle>
         <p className="mt-1 text-sm text-ink-soft">
           {isNewProfile
