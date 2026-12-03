@@ -12,8 +12,11 @@ import { FarmerDirectoryPage, FarmerProfilePage } from "../../pages/farmer/Farme
 import { ProductListPage } from "../../pages/farmer/ProductListPage";
 import { ProductEditorPage } from "../../pages/farmer/ProductEditorPage";
 import { FarmerOrdersPage } from "../../pages/farmer/FarmerOrdersPage";
+import { FarmerOrderDetailPage } from "../../pages/farmer/FarmerOrderDetailPage";
 import { FarmerEarningsPage } from "../../pages/farmer/FarmerEarningsPage";
 import { FarmerFarmPage } from "../../pages/farmer/FarmerFarmPage";
+import { FarmerProfileEditPage } from "../../pages/farmer/FarmerProfileEditPage";
+import { FarmerProfileViewPage } from "../../pages/farmer/FarmerProfileViewPage";
 import { FarmerLayout } from "../../components/farmer/FarmerLayout";
 import { CartPage } from "../../pages/CartPage";
 import { CheckoutPage } from "../../pages/CheckoutPage";
@@ -44,6 +47,8 @@ import { AdminVerifyPage } from "../../pages/admin/AdminVerifyPage";
 import { AdminComplaintsPage } from "../../pages/admin/AdminComplaintsPage";
 import { AdminReportsPage } from "../../pages/admin/AdminReportsPage";
 import { AccountPage } from "../../pages/AccountPage";
+import { CustomerProfileEditPage } from "../../pages/CustomerProfileEditPage";
+import { CustomerProfileViewPage } from "../../pages/CustomerProfileViewPage";
 
 export function AppRouter() {
   return (
@@ -94,6 +99,8 @@ export function AppRouter() {
             <Route path="reports" element={<AdminReportsPage />} />
           </Route>
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/customer/profile" element={<CustomerProfileViewPage />} />
+          <Route path="/customer/profile/edit" element={<CustomerProfileEditPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
         
@@ -103,7 +110,10 @@ export function AppRouter() {
           <Route path="products" element={<ProductListPage />} />
           <Route path="products/new" element={<ProductEditorPage />} />
           <Route path="products/:id/edit" element={<ProductEditorPage />} />
+          <Route path="profile" element={<FarmerProfileViewPage />} />
+          <Route path="profile/edit" element={<FarmerProfileEditPage />} />
           <Route path="orders" element={<FarmerOrdersPage />} />
+          <Route path="orders/:id" element={<FarmerOrderDetailPage />} />
           <Route path="earnings" element={<FarmerEarningsPage />} />
           <Route path="farm" element={<FarmerFarmPage />} />
           <Route path="weather" element={<WeatherPage />} />

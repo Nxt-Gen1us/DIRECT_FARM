@@ -10,6 +10,9 @@ import { workspaceGujarati } from "./workspaceGujarati";
 import { adminCrudTranslations } from "./adminCrud";
 import { adminDataTranslations } from "./adminData";
 import { marketRedesign } from "./marketRedesign";
+import { paymentRedesign } from "./paymentRedesign";
+import { marketEcommerce } from "./marketEcommerce";
+import { checkoutRedesign } from "./checkoutRedesign";
 
 function repairLocaleEncoding<T>(value: T): T {
   if (typeof value === "string" && /(?:à.|â.|Ã.|ð.)/.test(value)) {
@@ -39,7 +42,7 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: { ...en, adminUi: adminCrudTranslations.en.adminUi, adminData: adminDataTranslations.en, marketplaceUi: marketRedesign.en.marketplaceUi, landing: landingRedesign.en } },
+      en: { translation: { ...en, adminUi: adminCrudTranslations.en.adminUi, adminData: adminDataTranslations.en, marketplaceUi: { ...marketRedesign.en.marketplaceUi, ...marketEcommerce.en.marketplaceUi }, checkoutUi: checkoutRedesign.en.checkoutUi, paymentUi: paymentRedesign.en.paymentUi, landing: landingRedesign.en } },
       hi: {
         translation: {
           ...repairedHindi,
@@ -51,7 +54,9 @@ void i18n
           landing: repairedLandingHindi,
           adminUi: adminCrudTranslations.hi.adminUi,
           adminData: adminDataTranslations.hi,
-          marketplaceUi: marketRedesign.hi.marketplaceUi,
+          marketplaceUi: { ...marketRedesign.hi.marketplaceUi, ...marketEcommerce.hi.marketplaceUi },
+          paymentUi: paymentRedesign.hi.paymentUi,
+          checkoutUi: checkoutRedesign.hi.checkoutUi,
         },
       },
       gu: {
@@ -71,7 +76,9 @@ void i18n
           landing: repairedLandingGujarati,
           adminUi: adminCrudTranslations.gu.adminUi,
           adminData: adminDataTranslations.gu,
-          marketplaceUi: marketRedesign.gu.marketplaceUi,
+          marketplaceUi: { ...marketRedesign.gu.marketplaceUi, ...marketEcommerce.gu.marketplaceUi },
+          paymentUi: paymentRedesign.gu.paymentUi,
+          checkoutUi: checkoutRedesign.gu.checkoutUi,
         },
       },
     },

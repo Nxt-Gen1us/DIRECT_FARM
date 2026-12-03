@@ -11,10 +11,29 @@ function paymentError(message, statusCode) {
 
 class WalletTopupService {
   async createTopupOrder(userId, amount) {
+    if (amount <= 0) throw paymentError('Invalid top-up amount', 400);
+
+    if (config.demoPayments) {
+      const record = await walletTopupRepository.create({
+        user: userId,
+        amount,
+        status: 'completed',
+        transactionId: `demo_topup_${Date.now()}`,
+        razorpayOrderId: `demo_topup_order_${Date.now()}`,
+        providerResponse: { demo: true, message: 'Demo wallet top-up completed' }
+      });
+      await walletService.addTransaction(userId, {
+        type: 'credit',
+        amount,
+        reference: `topup_${record.id}`,
+        description: 'Demo wallet top-up'
+      });
+      return { id: record.razorpayOrderId, amount: Math.round(amount * 100), currency: 'INR', record };
+    }
+
     if (!config.razorpayKeyId || !config.razorpayKeySecret) {
       throw paymentError('Online payments are not configured', 503);
     }
-    if (amount <= 0) throw paymentError('Invalid top-up amount', 400);
 
     const credentials = Buffer.from(`${config.razorpayKeyId}:${config.razorpayKeySecret}`).toString('base64');
     const response = await fetch(RAZORPAY_ORDERS_URL, {

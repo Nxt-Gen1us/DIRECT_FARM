@@ -1,12 +1,12 @@
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
+import config from './src/config/index.js';
+import { configureMongoDns, maskMongoUri, MONGO_CONNECT_OPTIONS } from './src/config/db.js';
 
-dotenv.config();
-
-console.log('URI:', process.env.MONGO_URI);
+configureMongoDns(config.mongoUri);
+console.log('URI:', maskMongoUri(config.mongoUri));
 
 try {
-  await mongoose.connect(process.env.MONGO_URI);
+  await mongoose.connect(config.mongoUri, MONGO_CONNECT_OPTIONS);
   console.log('✅ Connected Successfully!');
   process.exit(0);
 } catch (err) {

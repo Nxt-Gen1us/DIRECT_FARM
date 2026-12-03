@@ -10,8 +10,40 @@ function paymentError(message, statusCode) {
 }
 
 class PaymentService {
-  async createPayment(payload) {
-    return paymentRepository.create(payload);
+  async completeDemoPayment(userId, orderId) {
+    if (!config.demoPayments) throw paymentError('Demo payments are disabled', 404);
+    const order = await Order.findOne({ _id: orderId, customer: userId });
+    if (!order) throw paymentError('Order not found', 404);
+    const payment = await paymentRepository.findByOrder(order.id);
+    if (!payment) throw paymentError('Payment record not found', 404);
+    if (payment.status !== 'completed') {
+      await paymentRepository.updateById(payment.id, {
+        status: 'completed',
+        transactionId: `demo_${payment.id}`,
+        providerResponse: { demo: true, message: 'Demo payment completed' }
+      });
+    }
+    await Order.findByIdAndUpdate(order.id, { status: 'confirmed', paymentStatus: 'paid', updatedAt: new Date() });
+    return paymentRepository.findByOrder(order.id);
+  }
+
+  async recordOrderPayment(userId, orderId, method) {
+    if (!['cod', 'wallet'].includes(method)) {
+      throw paymentError('Only cash and wallet payments can be recorded manually', 400);
+    }
+    const order = await Order.findOne({ _id: orderId, customer: userId });
+    if (!order) throw paymentError('Order not found', 404);
+
+    const status = method === 'wallet' ? 'completed' : 'pending';
+    const existing = await paymentRepository.findByOrder(order.id);
+    if (existing) {
+      if (existing.amount !== order.total || existing.method !== method) {
+        throw paymentError('A different payment is already linked to this order', 409);
+      }
+      if (existing.status !== status) return paymentRepository.updateById(existing.id, { status });
+      return existing;
+    }
+    return paymentRepository.create({ order: order.id, user: userId, method, amount: order.total, status });
   }
 
   async createRazorpayOrder(userId, orderId) {
@@ -100,7 +132,9 @@ class PaymentService {
     return verified;
   }
 
-  async getPaymentByOrder(orderId) {
+  async getPaymentByOrder(orderId, userId) {
+    const order = await Order.findOne({ _id: orderId, customer: userId }).select('_id').lean();
+    if (!order) throw paymentError('Order not found', 404);
     return paymentRepository.findByOrder(orderId);
   }
 

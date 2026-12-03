@@ -102,6 +102,50 @@ export function AccountPage() {
         </Card>
       </div>
 
+      {/* Profile Management */}
+      <div className="mt-8">
+        <h3 className="font-display text-2xl text-ink">{t("account.profile") || "Profile Management"}</h3>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {role === "customer" && (
+            <Card className="p-5">
+              <div className="mb-4 flex items-center gap-3">
+                <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                  <MapPin size={20} />
+                </div>
+                <div>
+                  <p className="font-semibold text-ink">{t("account.customerProfile") || "Customer Profile"}</p>
+                  <p className="text-sm text-ink-soft">{t("account.manageCustomerProfile") || "Manage your details and addresses"}</p>
+                </div>
+              </div>
+              <Link to="/customer/profile" className="inline-block">
+                <Button variant="secondary" size="sm">
+                  {t("common.view")} / {t("common.edit")}
+                </Button>
+              </Link>
+            </Card>
+          )}
+
+          {role === "farmer" && (
+            <Card className="p-5">
+              <div className="mb-4 flex items-center gap-3">
+                <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                  <MapPin size={20} />
+                </div>
+                <div>
+                  <p className="font-semibold text-ink">{t("account.farmerProfile") || "Farm Profile"}</p>
+                  <p className="text-sm text-ink-soft">{t("account.manageFarmerProfile") || "Manage your farm details and gallery"}</p>
+                </div>
+              </div>
+              <Link to="/farmer/profile/edit" className="inline-block">
+                <Button variant="secondary" size="sm">
+                  {t("common.view")} / {t("common.edit")}
+                </Button>
+              </Link>
+            </Card>
+          )}
+        </div>
+      </div>
+
       <div className="mt-8 flex items-center justify-between gap-2">
         <h3 className="font-display text-2xl text-ink">{t("account.saved")}</h3>
         <div className="flex items-center gap-1 text-xs font-medium uppercase tracking-[0.15em] text-muted">

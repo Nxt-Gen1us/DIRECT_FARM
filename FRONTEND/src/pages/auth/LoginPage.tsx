@@ -5,7 +5,6 @@ import { ShieldAlert } from "lucide-react";
 import { AuthDivider, AuthShell, PasswordField, RoleSwitch, SocialAuth } from "../../components/auth";
 import { Button, Checkbox, Field, Input } from "../../components/ui";
 import { useApp } from "../../app/providers/AppProviders";
-import { authenticate } from "../../lib/auth";
 import { loginApi } from "../../lib/api/auth";
 import { apiConfigured } from "../../lib/api";
 import { roleHome } from "../../config/roles";
@@ -42,29 +41,21 @@ export function LoginPage() {
     setPending(true);
 
     try {
-      if (apiConfigured()) {
-        try {
-          const result = await loginApi(email, password);
-          login(result.user, remember);
-          navigate(roleHome[result.user.role], { replace: true });
-          return;
-        } catch (err: any) {
-          // If backend throws an error, show it
-          setError(err.message || t("auth.errors.credentials"));
-          setPending(false);
-          return;
-        }
-      }
-
-      // Fallback to demo auth if API is not configured
-      const result = authenticate(email, password, role);
-      if (!result.ok) {
-        setError(t(`auth.errors.${result.error}`));
+      if (!apiConfigured()) {
+        setError("Backend API is not configured. Please set VITE_API_URL in your .env");
         setPending(false);
         return;
       }
-      login(result.user, remember);
-      navigate(roleHome[result.user.role], { replace: true });
+
+      try {
+        const result = await loginApi(email, password);
+        login(result.user, remember);
+        navigate(roleHome[result.user.role], { replace: true });
+      } catch (err: any) {
+        // If backend throws an error, show it
+        setError(err.message || t("auth.errors.credentials"));
+        setPending(false);
+      }
     } finally {
       setPending(false);
     }

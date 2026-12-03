@@ -4,7 +4,8 @@ import {
   getUserPayments,
   getOrderPayment,
   createRazorpayOrder,
-  verifyRazorpayPayment
+  verifyRazorpayPayment,
+  completeDemoPayment
 } from '../../controllers/payment.controller.js';
 import { authenticate } from '../../middlewares/authMiddleware.js';
 import validateRequest from '../../middlewares/validateRequest.js';
@@ -24,6 +25,7 @@ const razorpayVerifySchema = Joi.object({
 
 router.post('/razorpay/create-order', validateRequest(razorpayOrderSchema), createRazorpayOrder);
 router.post('/razorpay/verify', validateRequest(razorpayVerifySchema), verifyRazorpayPayment);
+router.post('/demo/complete', validateRequest(razorpayOrderSchema), completeDemoPayment);
 router.post('/', validateRequest(createPaymentSchema), createPayment);
 router.get('/', getUserPayments);
 router.get('/order/:orderId', getOrderPayment);

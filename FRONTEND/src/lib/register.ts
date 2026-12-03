@@ -20,7 +20,7 @@ import { buildSessionUser } from "./auth";
 import { findRegistered, saveRegistered } from "./accounts";
 import { apiConfigured } from "./api";
 import { registerApi } from "./api/auth";
-import { createFarmerProfileApi } from "./api/farmers";
+import { createFarmerProfile } from "./api/farmers";
 
 export type RegisterPath = "customer" | "farmer";
 
@@ -163,7 +163,7 @@ export async function submitRegistration(draft: RegisterDraft): Promise<
 
       if (role === "farmer") {
         try {
-          await createFarmerProfileApi({
+          await createFarmerProfile({
             farmName: draft.farmName.trim() || `${firstName}'s Farm`,
             description: draft.crops.join(", "),
             experienceYears: Number(draft.experience) || 0,

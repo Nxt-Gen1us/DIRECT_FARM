@@ -20,6 +20,7 @@ export function PaymentsPage() {
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [topupAmount, setTopupAmount] = useState<number>(500);
   const [topupLoading, setTopupLoading] = useState(false);
+  const [topupNotice, setTopupNotice] = useState("");
   const visiblePayments = payments ?? transactions.map((transaction) => ({
     _id: transaction.id,
     order: transaction.orderId,
@@ -47,6 +48,7 @@ export function PaymentsPage() {
 
   const handleTopup = async () => {
     if (!apiConfigured()) return;
+    setTopupNotice("");
     setTopupLoading(true);
     try {
       const order = await createWalletTopup(topupAmount);
@@ -59,6 +61,7 @@ export function PaymentsPage() {
         note: `Topup ${topupAmount}`,
       });
       if (!result.ok) {
+        setTopupNotice(t("paymentUi.topupCancelled"));
         setTopupLoading(false);
         return;
       }
@@ -70,7 +73,7 @@ export function PaymentsPage() {
       const wallet = await fetchWalletBalance();
       setWalletBalance(wallet.balance);
     } catch (err) {
-      // ignore — api will show errors via global handler
+      setTopupNotice(err instanceof Error ? err.message : t("paymentUi.topupFailed"));
     } finally {
       setTopupLoading(false);
     }
@@ -105,6 +108,7 @@ export function PaymentsPage() {
               {topupLoading ? t("flow.openingPay") : t("payments.topup")}
             </Button>
           </div>
+          {topupNotice && <p className="mt-3 text-xs text-secondary-dark">{topupNotice}</p>}
         </Card>
 
         <Card className="p-5">
@@ -145,11 +149,11 @@ export function PaymentsPage() {
                     {typeof tx.order === "string" ? tx.order : tx.order._id}
                     <p className="mt-1 text-xs text-muted">{formatDate(tx.createdAt)}</p>
                   </td>
-                  <td className="px-4 py-3 text-ink-soft">{tx.method}</td>
+                  <td className="px-4 py-3 text-ink-soft">{t(`paymentUi.method${tx.method[0].toUpperCase()}${tx.method.slice(1)}`)}</td>
                   <td className="px-4 py-3 font-medium text-ink">{inr(tx.amount)}</td>
                   <td className="px-4 py-3">
                     <Badge tone={tx.status === "completed" ? "nature" : "secondary"}>
-                      {t(`pay.${tx.status}`)}
+                      {t(`paymentUi.status${tx.status[0].toUpperCase()}${tx.status.slice(1)}`)}
                     </Badge>
                   </td>
                 </tr>

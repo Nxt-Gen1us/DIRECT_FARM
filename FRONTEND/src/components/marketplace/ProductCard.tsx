@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Leaf, MapPin, Plus, Star } from "lucide-react";
+import { ArrowRight, Leaf, MapPin, ShoppingCart, Star } from "lucide-react";
 import { WishButton } from "./WishButton";
 import type { Product } from "../../lib/types";
 import { farmerById } from "../../data/farmers";
@@ -12,7 +12,8 @@ import { Button } from "../ui/Button";
 
 export function ProductCard({ product }: { product: Product }) {
   const { t } = useTranslation();
-  const { addToCart, role } = useApp();
+  const { addToCart, buyNow, role } = useApp();
+  const navigate = useNavigate();
   const farmer = farmerById(product.farmerId);
   const days = daysSinceHarvest(product.harvestedOn);
   const fresh = freshnessKey(days);
@@ -67,15 +68,27 @@ export function ProductCard({ product }: { product: Product }) {
             <p className="text-[11px] text-muted">{t("market.per")} {formatUnit(product.unit)}</p>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="market-card-actions flex items-center gap-1.5">
             {role === "customer" ? (
-              <Button
-                variant="secondary"
-                className="px-3 py-2"
-                onClick={() => addToCart(product.id, product.minQty)}
-              >
-                <Plus size={14} /> {t("market.add")}
-              </Button>
+              <>
+                <Button
+                  variant="secondary"
+                  className="market-add-button px-3 py-2"
+                  onClick={() => addToCart(product.id, 1)}
+                >
+                  <ShoppingCart size={14} /> {t("marketplaceUi.quickAdd", { defaultValue: t("market.add") })}
+                </Button>
+                <button
+                  type="button"
+                  className="market-buy-button"
+                  onClick={() => {
+                    buyNow(product.id, 1);
+                    navigate("/checkout");
+                  }}
+                >
+                  {t("marketplaceUi.buyNow")} <ArrowRight size={13} />
+                </button>
+              </>
             ) : (
               <Link to={`/market/${product.id}`} className="text-sm font-medium text-primary hover:underline">
                 {t("common.open")}

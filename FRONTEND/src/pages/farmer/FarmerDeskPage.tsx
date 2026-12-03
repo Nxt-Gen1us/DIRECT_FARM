@@ -1,42 +1,71 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useApp } from "../../app/providers/AppProviders";
 import {
   ArrowUpRight,
   BadgeCheck,
   MapPin,
   PackageCheck,
   Plus,
-  TrendingUp,
-  Wallet,
   Wheat,
+  Wallet,
 } from "lucide-react";
-import { farmers } from "../../data/farmers";
-import {
-  FARMER_ID,
-  farmerKpis,
-  farmerOrders,
-  pendingStatuses,
-  farmerListings,
-} from "../../data/farmerDesk";
+import { fetchFarmerOrders } from "../../lib/api/orders";
+import { useInventory } from "../../app/providers/InventoryProvider";
 import { compactInr, formatUnit, inr } from "../../lib/format";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { PageTitle } from "../../components/ui/Typography";
-import type { OrderStatus } from "../../lib/types";
+import type { Order, OrderStatus } from "../../lib/types";
 
 export function FarmerDeskPage() {
   const { t } = useTranslation();
-  const farmer = farmers.find((f) => f.id === FARMER_ID) ?? farmers[0];
-  const [status] = useState<Record<string, OrderStatus>>(
-    Object.fromEntries(farmerOrders.map((o) => [o.id, o.status]))
+  const { user } = useApp();
+  const { listings } = useInventory();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadOrders = async () => {
+      try {
+        const data = await fetchFarmerOrders();
+        setOrders(data);
+      } catch (err) {
+        console.error("Failed to fetch orders:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadOrders();
+  }, []);
+
+  const pendingStatuses = ["pending", "confirmed"] as OrderStatus[];
+  const pending = useMemo(
+    () => orders.filter((o) => pendingStatuses.includes(o.status)),
+    [orders]
   );
 
-  const pending = useMemo(
-    () => farmerOrders.filter((o) => pendingStatuses.includes(status[o.id] ?? o.status)),
-    [status]
+  const totalSales = useMemo(
+    () => orders.filter((o) => o.status === "delivered").reduce((sum, o) => sum + o.total, 0),
+    [orders]
   );
+
+  const todaysOrders = useMemo(() => {
+    const today = new Date();
+    return orders.filter((o) => {
+      const orderDate = new Date(o.placedAt);
+      return (
+        orderDate.getDate() === today.getDate() &&
+        orderDate.getMonth() === today.getMonth() &&
+        orderDate.getFullYear() === today.getFullYear()
+      );
+    });
+  }, [orders]);
+
+  const farmerName = user?.firstName || user?.name || "Farmer";
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -46,7 +75,7 @@ export function FarmerDeskPage() {
             DIRECT FARM
           </p>
           <PageTitle>
-            {t("farmerHome.greeting", { name: farmer.name })}
+            {t("farmerHome.greeting", { name: farmerName })}
           </PageTitle>
           <p className="mt-2 text-sm text-ink-soft sm:text-base">
             {t("farmerHome.whatNext")}
@@ -56,15 +85,15 @@ export function FarmerDeskPage() {
         <div className="grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
           <Card className="p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{t("farmerHome.salesToday")}</p>
-            <p className="mt-2 font-display text-xl text-primary">{compactInr(2450)}</p>
+            <p className="mt-2 font-display text-xl text-primary">{compactInr(todaysOrders.reduce((sum, o) => sum + o.total, 0))}</p>
           </Card>
           <Card className="p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{t("farmerHome.ordersToday")}</p>
-            <p className="mt-2 font-display text-xl text-ink">8</p>
+            <p className="mt-2 font-display text-xl text-ink">{todaysOrders.length}</p>
           </Card>
           <Card className="p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{t("farmerHome.productsForSale")}</p>
-            <p className="mt-2 font-display text-xl text-ink">{farmerListings.length}</p>
+            <p className="mt-2 font-display text-xl text-ink">{listings.length}</p>
           </Card>
         </div>
       </div>
@@ -106,7 +135,7 @@ export function FarmerDeskPage() {
               <Wallet size={22} />
             </div>
             <p className="font-medium text-ink">{t("farmerHome.quickEarnings")}</p>
-            <p className="mt-1 text-sm text-muted">{compactInr(farmerKpis.profit)}</p>
+            <p className="mt-1 text-sm text-muted">{compactInr(totalSales)}</p>
           </Card>
         </Link>
 
@@ -116,7 +145,7 @@ export function FarmerDeskPage() {
               <Wheat size={22} />
             </div>
             <p className="font-medium text-ink">{t("farmerHome.quickCrops")}</p>
-            <p className="mt-1 text-sm text-muted">{t("farmerHome.quickCropsSub", { count: farmerListings.length })}</p>
+            <p className="mt-1 text-sm text-muted">{t("farmerHome.quickCropsSub", { count: listings.length })}</p>
           </Card>
         </Link>
       </div>
@@ -132,11 +161,10 @@ export function FarmerDeskPage() {
           </div>
 
           <div className="space-y-4">
-            {pending.length === 0 ? (
+            {!loading && pending.length === 0 ? (
               <Card className="p-6 text-center text-sm text-muted">{t("orders.none")}</Card>
             ) : (
               pending.slice(0, 4).map((o) => {
-                const st = status[o.id] ?? o.status;
                 const firstItem = o.items[0];
                 return (
                   <Card key={o.id} className="p-4">
@@ -157,8 +185,8 @@ export function FarmerDeskPage() {
 
                       <div className="flex flex-col items-start gap-3 sm:items-end">
                         <p className="font-display text-lg text-primary">{inr(o.total)}</p>
-                        <Badge tone={st === "pending" ? "secondary" : "nature"}>
-                          {st === "pending" ? t("farmerHome.statusPending") : t(`orders.status.${st}`)}
+                        <Badge tone={o.status === "pending" ? "secondary" : "nature"}>
+                          {o.status === "pending" ? t("farmerHome.statusPending") : t(`orders.status.${o.status}`)}
                         </Badge>
                         <Link to={`/farmer/orders/${o.id}`}>
                           <Button size="sm" variant="ghost" className="w-full sm:w-auto">
@@ -184,7 +212,7 @@ export function FarmerDeskPage() {
           </div>
 
           <div className="space-y-4">
-            {farmerListings.slice(0, 4).map((p) => (
+            {listings.slice(0, 4).map((p) => (
               <Card key={p.id} className="p-3">
                 <div className="flex items-center gap-4">
                   <img src={p.image} alt={p.name} className="h-16 w-16 rounded-xl object-cover" />

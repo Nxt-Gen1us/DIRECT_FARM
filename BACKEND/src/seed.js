@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { pathToFileURL } from 'node:url';
 import config from './config/index.js';
+import { configureMongoDns, MONGO_CONNECT_OPTIONS } from './config/db.js';
 
 import User from './models/user.model.js';
 import FarmerProfile from './models/farmerProfile.model.js';
@@ -18,8 +20,9 @@ export const seedDatabase = async () => {
   console.log('🌱 Starting DIRECT FARM Database Initialization & Seeding...');
 
   try {
+    configureMongoDns(config.mongoUri);
     if (mongoose.connection.readyState !== 1) {
-      await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
+      await mongoose.connect(config.mongoUri, MONGO_CONNECT_OPTIONS);
     }
 
     console.log('🧹 Clearing existing collections...');
@@ -387,7 +390,7 @@ export const seedDatabase = async () => {
 };
 
 // If run directly via command line
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   seedDatabase()
     .then(() => process.exit(0))
     .catch(() => process.exit(1));

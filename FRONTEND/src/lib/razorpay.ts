@@ -1,4 +1,4 @@
-import { RAZORPAY_KEY, razorpayReady } from "./orderFlow";
+import { DEMO_PAYMENTS, RAZORPAY_KEY, razorpayReady } from "./orderFlow";
 
 declare global {
   interface Window {
@@ -59,6 +59,14 @@ export async function openRazorpayCheckout(opts: {
   | { ok: true; paymentId: string; razorpayOrderId: string; signature: string }
   | { ok: false; reason: "no-key" | "script" | "dismissed" }
 > {
+  if (DEMO_PAYMENTS) {
+    return {
+      ok: true,
+      paymentId: `demo_payment_${Date.now()}`,
+      razorpayOrderId: opts.razorpayOrderId ?? `demo_order_${Date.now()}`,
+      signature: "demo_signature",
+    };
+  }
   const key = RAZORPAY_KEY;
   if (!razorpayReady() || !key) return { ok: false, reason: "no-key" };
   const loaded = await loadScript();

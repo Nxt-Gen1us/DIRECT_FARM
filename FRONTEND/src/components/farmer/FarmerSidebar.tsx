@@ -50,6 +50,10 @@ export function FarmerSidebar() {
             <Leaf size={18} />
             <span>{t("farmerNav.products")}</span>
           </NavLink>
+          <NavLink to="/farmer/profile" className={navItemClass}>
+            <Settings size={18} />
+            <span>{t("farmerNav.profile") || "Profile"}</span>
+          </NavLink>
           <NavLink to="/farmer/orders" className={navItemClass}>
             <Package size={18} />
             <span>{t("farmerNav.orders")}</span>

@@ -17,6 +17,10 @@ class FarmerProfileRepository {
     return FarmerProfile.findByIdAndUpdate(id, updateData, { new: true });
   }
 
+  async deleteById(id) {
+    return FarmerProfile.findByIdAndDelete(id);
+  }
+
   async findAll(filter = {}, options = {}) {
     return FarmerProfile.find(filter)
       .skip(options.skip || 0)

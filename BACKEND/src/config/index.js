@@ -6,16 +6,27 @@ dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 
 const config = {
   env: process.env.NODE_ENV || 'development',
-  port: Number(process.env.PORT || 4000),
-  mongoUri: process.env.MONGO_URI || 'mongodb://localhost:27017/direct_farm',
+  port: Number(process.env.PORT || 5000),
+  mongoUri: process.env.MONGO_URI, // NO FALLBACK - must be set in .env
   jwtSecret: process.env.JWT_SECRET || 'change_this_secret',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
   refreshTokenExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || '7d',
   logLevel: process.env.LOG_LEVEL || 'info',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
-  razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || ''
+  razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
+  demoPayments: process.env.DEMO_PAYMENTS === 'true'
 };
+
+// Validate that MONGO_URI is set
+if (!config.mongoUri) {
+  console.error('');
+  console.error('❌ FATAL ERROR: MONGO_URI is not set in .env file');
+  console.error('');
+  console.error('Please set MONGO_URI in e:\\DIRECT_FARM\\BACKEND\\.env');
+  console.error('');
+  process.exit(1);
+}
 
 export function validateRuntimeConfig() {
   const isProduction = config.env === 'production';

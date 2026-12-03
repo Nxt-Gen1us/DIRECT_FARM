@@ -2,7 +2,7 @@
  * DIRECT FARM — Farmers API
  * Wraps /api/v1/farmers/* and adapts backend FarmerProfile → frontend FarmerProfile type.
  */
-import api from "../api";
+import api, { apiConfigured } from "../api";
 import type { FarmerProfile } from "../types";
 
 // ── Backend shapes ────────────────────────────────────────────────────────────
@@ -51,6 +51,7 @@ export function adaptFarmerProfile(p: BackendFarmerProfile): FarmerProfile {
       typeof p.user === "string" ? p.user : (p.user as { _id: string })._id,
     farmName: p.farmName,
     name: name || p.farmName,
+    description: p.description,
     village: p.location?.address ?? "",
     district: p.location?.city ?? "",
     state: p.location?.state ?? "",
@@ -59,6 +60,7 @@ export function adaptFarmerProfile(p: BackendFarmerProfile): FarmerProfile {
       ? new Date().getFullYear() - p.experienceYears
       : 2020,
     specialty: p.description?.split(",")[0]?.trim() ?? "Mixed produce",
+    experienceYears: p.experienceYears,
     rating: 4.5,
     reviews: 0,
     avatar: "/images/farmer-portrait.jpg",
@@ -66,10 +68,28 @@ export function adaptFarmerProfile(p: BackendFarmerProfile): FarmerProfile {
     bio: p.farmStory ?? p.description ?? "",
     certifications: p.organicCertification ? ["Organic"] : [],
     languages: ["en"],
+    gallery: (p.gallery ?? []).map(g => ({
+      type: (g.type ?? 'image') as 'image' | 'video',
+      mediaUrl: g.mediaUrl,
+      url: g.mediaUrl,
+    })),
+    location: {
+      address: p.location?.address,
+      state: p.location?.state,
+      district: p.location?.city,
+      city: p.location?.city,
+      postalCode: p.location?.postalCode,
+      country: p.location?.country,
+    },
+    organicCertification: p.organicCertification,
+    verificationStatus: p.verificationStatus,
+    trustedBadge: p.trustedBadge,
   };
 }
 
 // ── API calls ─────────────────────────────────────────────────────────────────
+
+export { apiConfigured } from "../api";
 
 export async function fetchFarmers(): Promise<FarmerProfile[]> {
   const raw = await api.get<BackendFarmerProfile[]>("/farmers");
@@ -81,12 +101,31 @@ export async function fetchFarmer(id: string): Promise<FarmerProfile> {
   return adaptFarmerProfile(raw);
 }
 
-export async function createFarmerProfileApi(data: any): Promise<FarmerProfile> {
+export async function fetchFarmerProfile(): Promise<FarmerProfile> {
+  const raw = await api.get<BackendFarmerProfile>("/farmers/profile");
+  return adaptFarmerProfile(raw);
+}
+
+export async function createFarmerProfile(data: any): Promise<FarmerProfile> {
   const raw = await api.post<BackendFarmerProfile>("/farmers/profile", data);
   return adaptFarmerProfile(raw);
 }
 
-export async function updateFarmerProfileApi(data: any): Promise<FarmerProfile> {
+export async function updateFarmerProfile(data: any): Promise<FarmerProfile> {
   const raw = await api.patch<BackendFarmerProfile>("/farmers/profile", data);
+  return adaptFarmerProfile(raw);
+}
+
+export async function deleteFarmerProfile(): Promise<{ message: string }> {
+  return api.delete("/farmers/profile");
+}
+
+export async function addGalleryItem(media: { mediaUrl: string; type: 'image' | 'video' }): Promise<FarmerProfile> {
+  const raw = await api.post<BackendFarmerProfile>("/farmers/profile/gallery", media);
+  return adaptFarmerProfile(raw);
+}
+
+export async function removeGalleryItem(index: number): Promise<FarmerProfile> {
+  const raw = await api.delete<BackendFarmerProfile>(`/farmers/profile/gallery/${index}`);
   return adaptFarmerProfile(raw);
 }

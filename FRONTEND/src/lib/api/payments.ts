@@ -37,6 +37,10 @@ export async function verifyPayment(payload: VerifyPaymentPayload): Promise<void
   await api.post<void>(`/payments/razorpay/verify`, payload);
 }
 
+export async function completeDemoPayment(orderId: string): Promise<PaymentRecord> {
+  return api.post<PaymentRecord>("/payments/demo/complete", { orderId });
+}
+
 export async function fetchWalletBalance(): Promise<{ balance: number }> {
   const raw = await api.get<{ balance: number }>("/wallet");
   return raw ?? { balance: 0 };

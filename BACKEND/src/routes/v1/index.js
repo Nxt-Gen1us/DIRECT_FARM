@@ -18,6 +18,7 @@ import settingsRouter from './settings.routes.js';
 import reviewsRouter from './reviews.routes.js';
 import adminRouter from './admin.routes.js';
 import harvestTimelineRouter from './harvestTimeline.routes.js';
+import uploadRouter from './upload.routes.js';
 
 const router = express.Router();
 
@@ -40,5 +41,6 @@ router.use('/settings', settingsRouter);
 router.use('/reviews', reviewsRouter);
 router.use('/admin', adminRouter);
 router.use('/harvest-timeline', harvestTimelineRouter);
+router.use('/upload', uploadRouter);
 
 export default router;

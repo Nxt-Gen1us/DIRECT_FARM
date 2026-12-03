@@ -86,7 +86,7 @@ You should be able to login successfully now!
 
 🎉 EVERYTHING IS READY!
 
-Your DIRECT FARM project is fully functional with seeded data.
+Your DIRECT FARM project is FarmDirect2026!fully functional with seeded data.
 Login now and explore all features!
 
 ═══════════════════════════════════════════════════════════════════

@@ -105,7 +105,8 @@ export function buildOrderFromCart(opts: {
 }
 
 export const RAZORPAY_KEY = import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined;
+export const DEMO_PAYMENTS = import.meta.env.VITE_DEMO_PAYMENTS === "true";
 
 export function razorpayReady() {
-  return Boolean(RAZORPAY_KEY && RAZORPAY_KEY.length > 8);
+  return DEMO_PAYMENTS || Boolean(RAZORPAY_KEY && RAZORPAY_KEY.length > 8);
 }

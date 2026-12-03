@@ -1,32 +1,84 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { farmerOrders } from "../../data/farmerDesk";
+import { fetchFarmerOrders, updateOrderStatus } from "../../lib/api/orders";
 import { formatUnit, inr } from "../../lib/format";
 import { Card } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { PageTitle } from "../../components/ui/Typography";
-import type { OrderStatus } from "../../lib/types";
-import { MapPin, CheckCircle2 } from "lucide-react";
+import type { Order, OrderStatus } from "../../lib/types";
+import { MapPin, AlertCircle, Loader } from "lucide-react";
 
 export function FarmerOrdersPage() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<OrderStatus>("pending");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [updating, setUpdating] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const loadOrders = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await fetchFarmerOrders();
+        setOrders(data);
+      } catch (err: any) {
+        console.error("Failed to fetch farmer orders:", err);
+        setError(err.message || t("errors.fetchFailed") || "Failed to load orders");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadOrders();
+  }, [t]);
 
   const filteredOrders = useMemo(() => {
-    return farmerOrders.filter(o => {
-      if (activeTab === "pending") return o.status === "pending";
-      if (activeTab === "confirmed") return o.status === "confirmed";
-      if (activeTab === "shipped") return o.status === "shipped";
-      if (activeTab === "delivered") return o.status === "delivered";
-      return false;
-    });
-  }, [activeTab]);
+    return orders.filter((o) => o.status === activeTab);
+  }, [orders, activeTab]);
+
+  const handleStatusUpdate = async (orderId: string, newStatus: string) => {
+    try {
+      setUpdating((prev) => ({ ...prev, [orderId]: true }));
+      const updated = await updateOrderStatus(orderId, newStatus);
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? updated : o))
+      );
+    } catch (err: any) {
+      console.error("Failed to update order:", err);
+      setError(err.message || t("errors.updateFailed") || "Failed to update order");
+    } finally {
+      setUpdating((prev) => ({ ...prev, [orderId]: false }));
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <PageTitle>{t("farmerNav.orders")}</PageTitle>
+        <Card className="p-8 text-center text-ink-soft">
+          <Loader className="mx-auto h-6 w-6 animate-spin text-primary" />
+          <p className="mt-4">{t("common.loading")}</p>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageTitle>{t("farmerNav.orders")}</PageTitle>
+
+      {error && (
+        <Card className="border border-red-500/20 bg-red-50 p-4">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-600" />
+            <p className="text-sm text-red-700">{error}</p>
+          </div>
+        </Card>
+      )}
 
       <Card className="p-4 sm:p-6 min-h-[500px]">
         {/* Tabs */}
@@ -35,25 +87,25 @@ export function FarmerOrdersPage() {
             active={activeTab === "pending"} 
             onClick={() => setActiveTab("pending")} 
             label={t("farmerOrders.tabNew")} 
-            count={farmerOrders.filter(o => o.status === "pending").length} 
+            count={orders.filter(o => o.status === "pending").length} 
           />
           <TabButton 
             active={activeTab === "confirmed"} 
             onClick={() => setActiveTab("confirmed")} 
             label={t("farmerOrders.tabPrepare")} 
-            count={farmerOrders.filter(o => o.status === "confirmed").length} 
+            count={orders.filter(o => o.status === "confirmed").length} 
           />
           <TabButton 
             active={activeTab === "shipped"} 
             onClick={() => setActiveTab("shipped")} 
             label={t("farmerOrders.tabTransit")} 
-            count={farmerOrders.filter(o => o.status === "shipped").length} 
+            count={orders.filter(o => o.status === "shipped").length} 
           />
           <TabButton 
             active={activeTab === "delivered"} 
             onClick={() => setActiveTab("delivered")} 
             label={t("farmerOrders.tabCompleted")} 
-            count={farmerOrders.filter(o => o.status === "delivered").length} 
+            count={orders.filter(o => o.status === "delivered").length} 
           />
         </div>
 
@@ -90,15 +142,42 @@ export function FarmerOrdersPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-line/50">
+                <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-line/50">
                   {activeTab === "pending" && (
-                    <Button>{t("farmerOrders.acceptPrepare")}</Button>
+                    <Button
+                      onClick={() => handleStatusUpdate(o.id, "confirmed")}
+                      disabled={updating[o.id]}
+                      className="sm:w-auto"
+                    >
+                      {updating[o.id] ? (
+                        <>
+                          <Loader size={14} className="animate-spin" />
+                          {t("common.updating")}
+                        </>
+                      ) : (
+                        t("farmerOrders.acceptPrepare")
+                      )}
+                    </Button>
                   )}
                   {activeTab === "confirmed" && (
-                    <Button variant="primary">{t("farmerOrders.readyDispatch")}</Button>
+                    <Button
+                      onClick={() => handleStatusUpdate(o.id, "shipped")}
+                      disabled={updating[o.id]}
+                      variant="primary"
+                      className="sm:w-auto"
+                    >
+                      {updating[o.id] ? (
+                        <>
+                          <Loader size={14} className="animate-spin" />
+                          {t("common.updating")}
+                        </>
+                      ) : (
+                        t("farmerOrders.readyDispatch")
+                      )}
+                    </Button>
                   )}
                   <Link to={`/farmer/orders/${o.id}`}>
-                    <Button variant="ghost">{t("farmerOrders.viewDetails")}</Button>
+                    <Button variant="ghost" className="w-full sm:w-auto">{t("farmerOrders.viewDetails")}</Button>
                   </Link>
                 </div>
               </div>

@@ -19,8 +19,8 @@ export function PayMethodList({
   const live = razorpayReady();
   const walletLabel = typeof walletBalance === "number" && typeof totalDue === "number"
     ? walletBalance >= totalDue
-      ? `${t("payments.wallet")}: available`
-      : `${t("payments.wallet")}: insufficient`
+      ? `${t("payments.wallet")}: ${t("paymentUi.available")}`
+      : `${t("payments.wallet")}: ${t("paymentUi.insufficient")}`
     : t("payments.wallet");
   return (
     <div className="space-y-2">
@@ -57,7 +57,7 @@ export function PayMethodList({
         <span>
           <span className="block text-sm font-medium">{walletLabel}</span>
           <span className="mt-0.5 block text-xs text-ink-soft">
-            {typeof walletBalance === "number" ? `Balance: ₹${walletBalance.toLocaleString("en-IN")}` : t("payments.wallet")}
+            {typeof walletBalance === "number" ? `${t("paymentUi.balance")}: ₹${walletBalance.toLocaleString("en-IN")}` : t("payments.wallet")}
           </span>
         </span>
       </button>

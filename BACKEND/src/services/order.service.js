@@ -3,6 +3,7 @@ import walletRepository from '../repositories/wallet.repository.js';
 import Product from '../models/product.model.js';
 import Order from '../models/order.model.js';
 import FarmerProfile from '../models/farmerProfile.model.js';
+import paymentRepository from '../repositories/payment.repository.js';
 
 function orderError(message, statusCode) {
   return Object.assign(new Error(message), { statusCode });
@@ -75,7 +76,7 @@ class OrderService {
       farmer = firstProduct.farmer;
     }
 
-    return orderRepository.create({
+    const createdOrder = await orderRepository.create({
       customer,
       farmer,
       items: resolvedItems,
@@ -88,6 +89,18 @@ class OrderService {
       total,
       deliveryAddress,
     });
+
+    // Keep one authoritative payment record for every checkout method. Razorpay
+    // replaces this pending record with its provider order details later.
+    const paymentRecordMethod = ['upi', 'card', 'netbanking'].includes(paymentMethod) ? 'razorpay' : paymentMethod;
+    await paymentRepository.create({
+      order: createdOrder.id,
+      user: customer,
+      method: paymentRecordMethod,
+      amount: total,
+      status: paymentMethod === 'wallet' ? 'completed' : 'pending',
+    });
+    return createdOrder;
   }
 
   async getOrder(orderId, actor) {

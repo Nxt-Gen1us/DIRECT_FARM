@@ -2,15 +2,15 @@ import type { Role, User } from "./types";
 import { users } from "../data/farmers";
 import { findRegistered } from "./accounts";
 
-export const DEMO_PASSWORD = "harvest26";
+export const DEMO_PASSWORD = "FarmDirect2026!";
 
 export const demoAccounts: Record<
   Role,
   { email: string; name: string; hint: string }
 > = {
-  customer: { email: "ananya@directfarm.com", name: "Ananya Mehta", hint: "Kitchen buyer" },
-  farmer: { email: "ramesh@khedut.farm", name: "Ramesh Patel", hint: "Ode Organic Acres" },
-  admin: { email: "priya@directfarm.com", name: "Priya Desai", hint: "Platform desk" },
+  customer: { email: "rahul.customer@directfarm.com", name: "Rahul Verma", hint: "Kitchen buyer" },
+  farmer: { email: "ramesh.farmer@directfarm.com", name: "Ramesh Patel", hint: "Ode Organic Acres" },
+  admin: { email: "admin@directfarm.com", name: "DirectFarm Admin", hint: "Platform desk" },
 };
 
 export function isValidEmail(value: string) {

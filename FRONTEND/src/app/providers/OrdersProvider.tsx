@@ -10,7 +10,7 @@ import {
 import type { Address, CartItem, Order, PayChannel, PaymentMethod } from "../../lib/types";
 import { orders as seedOrders } from "../../data/orders";
 import { savedAddresses } from "../../data/addresses";
-import { deliveryFee, formatAddress, timelineFromStage } from "../../lib/orderFlow";
+import { DEMO_PAYMENTS, deliveryFee, formatAddress, timelineFromStage } from "../../lib/orderFlow";
 import { useApp } from "./AppProviders";
 import { apiConfigured } from "../../lib/api";
 import {
@@ -24,6 +24,7 @@ import {
 
 const ORDERS_KEY = "fc-customer-orders";
 const ADDR_KEY = "fc-addresses";
+const isDatabaseId = (value: string) => /^[a-f\d]{24}$/i.test(value);
 
 function readLocalOrders(): Order[] {
   if (typeof window === "undefined") return seedOrders;
@@ -68,6 +69,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>(readLocalOrders);
   const [addresses, setAddresses] = useState<Address[]>(readAddresses);
   const [loading, setLoading] = useState(false);
+  const cartUsesDatabaseProducts = cart.length > 0 && cart.every((item) => isDatabaseId(item.productId));
 
   // ── Persistence helpers ──────────────────────────────────────────────────────
   const persistLocalOrders = useCallback((next: Order[]) => {
@@ -148,7 +150,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
   // ── Place COD order ──────────────────────────────────────────────────────────
   const placeCodOrder = useCallback(
     async (address: Address, method: PaymentMethod): Promise<Order | null> => {
-      if (apiConfigured()) {
+      if (apiConfigured() && cartUsesDatabaseProducts) {
         const payload = buildPayload(address, method);
         if (!payload) return null;
         try {
@@ -158,7 +160,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
           return order;
         } catch (err) {
           console.error("placeCodOrder API error:", err);
-          return null;
+          throw err;
         }
       }
 
@@ -177,13 +179,13 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
       clearCart();
       return order;
     },
-    [cart, user, orders, persistLocalOrders, clearCart, buildPayload],
+    [cart, user, orders, persistLocalOrders, clearCart, buildPayload, cartUsesDatabaseProducts],
   );
 
   // ── Place wallet order ──────────────────────────────────────────────────────
   const placeWalletOrder = useCallback(
     async (address: Address): Promise<Order | null> => {
-      if (apiConfigured()) {
+      if (apiConfigured() && cartUsesDatabaseProducts) {
         const payload = buildPayload(address, "wallet");
         if (!payload) return null;
         try {
@@ -193,7 +195,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
           return order;
         } catch (err) {
           console.error("placeWalletOrder API error:", err);
-          return null;
+          throw err;
         }
       }
 
@@ -212,13 +214,13 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
       clearCart();
       return order;
     },
-    [cart, user, orders, persistLocalOrders, clearCart, buildPayload],
+    [cart, user, orders, persistLocalOrders, clearCart, buildPayload, cartUsesDatabaseProducts],
   );
 
   // ── Place online (Razorpay) order ────────────────────────────────────────────
   const placePendingOnlineOrder = useCallback(
     async (address: Address, paymentRef: string): Promise<Order | null> => {
-      if (apiConfigured()) {
+      if (apiConfigured() && cartUsesDatabaseProducts) {
         const payload = buildPayload(address, "razorpay");
         if (!payload) return null;
         try {
@@ -227,11 +229,10 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
             paymentMethod: "razorpay",
           });
           setOrders((prev) => [order, ...prev]);
-          clearCart();
           return order;
         } catch (err) {
           console.error("placePendingOnlineOrder API error:", err);
-          return null;
+          throw err;
         }
       }
 
@@ -246,13 +247,13 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
         buyerId: user?.id ?? "u-guest",
       });
       if (!order) return null;
-      order.paymentStatus = "pending";
+      order.paymentStatus = DEMO_PAYMENTS ? "paid" : "pending";
+      if (DEMO_PAYMENTS) order.status = "confirmed";
       order.cancelReason = `Razorpay ref ${paymentRef} — awaiting verify`;
       persistLocalOrders([order, ...orders]);
-      clearCart();
       return order;
     },
-    [cart, user, orders, persistLocalOrders, clearCart, buildPayload],
+    [cart, user, orders, persistLocalOrders, buildPayload, cartUsesDatabaseProducts],
   );
 
   // ── Cancel order ─────────────────────────────────────────────────────────────

@@ -7,16 +7,44 @@ export type TrackStageId = "placed" | "packed" | "shipped" | "out" | "delivered"
 export type ReturnStatus = "none" | "requested" | "approved" | "received";
 export type PayChannel = "razorpay" | "cod" | "wallet";
 
+export interface UserPreferences {
+  language?: Language;
+  notifications?: boolean;
+  newsletter?: boolean;
+}
+
 export interface Address {
-  id: string;
-  label: string;
-  name: string;
-  phone: string;
-  line1: string;
+  id?: string;
+  label?: string;
+  name?: string;
+  phone?: string;
+  line1?: string;
   line2?: string;
-  city: string;
-  state: string;
-  pincode: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  postalCode?: string;
+  country?: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  firstName?: string;
+  lastName?: string;
+  email: string;
+  phone: string;
+  role: Role;
+  village?: string;
+  district?: string;
+  state?: string;
+  avatar?: string;
+  verified: boolean;
+  isVerified?: boolean;
+  joinedAt?: string;
+  createdAt?: string;
+  preferences?: UserPreferences;
+  addresses?: Address[];
 }
 
 export interface TrackStep {
@@ -25,18 +53,20 @@ export interface TrackStep {
   done: boolean;
 }
 
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  role: Role;
-  village?: string;
-  district?: string;
+export interface FarmerProfileLocation {
+  address?: string;
   state?: string;
-  avatar: string;
-  verified: boolean;
-  joinedAt: string;
+  district?: string;
+  city?: string;
+  postalCode?: string;
+  pincode?: string;
+  country?: string;
+}
+
+export interface GalleryItem {
+  type?: "image" | "video";
+  mediaUrl?: string;
+  url?: string;
 }
 
 export interface FarmerProfile {
@@ -44,12 +74,14 @@ export interface FarmerProfile {
   userId: string;
   farmName: string;
   name: string;
+  description?: string;
   village: string;
   district: string;
   state: string;
   acres: number;
   since: number;
   specialty: string;
+  experienceYears?: number;
   rating: number;
   reviews: number;
   avatar: string;
@@ -57,6 +89,11 @@ export interface FarmerProfile {
   bio: string;
   certifications: string[];
   languages: Language[];
+  gallery?: GalleryItem[];
+  location?: FarmerProfileLocation;
+  organicCertification?: boolean;
+  verificationStatus?: "pending" | "verified" | "rejected";
+  trustedBadge?: boolean;
 }
 
 export interface Product {

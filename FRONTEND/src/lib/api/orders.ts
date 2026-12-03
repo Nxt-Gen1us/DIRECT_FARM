@@ -223,11 +223,11 @@ export async function updateOrderStatus(
 /** Helper: convert frontend Address → backend deliveryAddress */
 export function addressToBackend(a: Address): CreateOrderPayload["deliveryAddress"] {
   return {
-    label: a.label,
-    street: [a.line1, a.line2].filter(Boolean).join(", "),
-    city: a.city,
-    state: a.state,
-    postalCode: a.pincode,
+    label: a.label ?? "",
+    street: [a.line1, a.line2].filter(Boolean).join(", ") || "",
+    city: a.city ?? "",
+    state: a.state ?? "",
+    postalCode: a.pincode ?? "",
     country: "India",
   };
 }

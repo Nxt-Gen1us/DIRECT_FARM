@@ -20,7 +20,8 @@ export const createOrderSchema = Joi.object({
     state: Joi.string().required(),
     postalCode: Joi.string().required(),
     country: Joi.string().required()
-  }).required()
+  }).required(),
+  paymentMethod: Joi.string().valid('cod', 'wallet', 'razorpay', 'upi', 'card', 'netbanking').default('cod')
 });
 
 export const updateOrderSchema = Joi.object({
